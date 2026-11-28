@@ -34,19 +34,16 @@ public class ReflectingActivity: Activity
       while (isRunning)
       {      
         DisplayStartingMessage();
-        string response = AskForDuration();
+        string response = Console.ReadLine();
         
         try
          {
             _duration = int.Parse(response);
              isRunning = false;
             GetReady();
-            ShowSpinner(_spinnerDuration);
-            DisplayPrompt(); 
-            FinishActivity();
-            ShowSpinner(_spinnerDuration);
-            DisplayEndingMessage(); 
-            ShowSpinner(_spinnerDuration);      
+          
+            DisplayPrompt();               
+            DisplayEndingMessage();          
          }
         catch (FormatException)
         {
@@ -65,20 +62,22 @@ public class ReflectingActivity: Activity
       {
         return null;
       }
+      
       do{
-       
-         randomNumber = random.Next(0, _prompts.Count);
-      }while(_usedNumbers.Contains(randomNumber));
+        randomNumber = random.Next(0, _prompts.Count);
+      }
+      while(_usedNumbers.Contains(randomNumber));
 
       _usedNumbers.Add(randomNumber);
       return _prompts[randomNumber];
     }
-    public string GetRandomQuestion()
+
+    private string GetRandomQuestion()
     {
       Random random = new Random();
-      int randomNumber = random.Next(0, _prompts.Count);
-      return _questions[random.Next(_questions.Count)];
+      return _questions[random.Next(0, _questions.Count)];
     }
+
     private void DisplayPrompt()
     {
       Console.WriteLine("Consider the fallowing prompt:");
@@ -92,6 +91,7 @@ public class ReflectingActivity: Activity
       ShowCountDown(_countdown);
       DisplayQuestions();
     }
+
     private void DisplayQuestions()
     {
       Console.Clear();
@@ -103,10 +103,5 @@ public class ReflectingActivity: Activity
         ShowSpinner(_spinnerDuration);
         Console.WriteLine("");
       }  
-    }
-    private string AskForDuration()
-    {
-      string response = Console.ReadLine();
-      return response;
     }
 }

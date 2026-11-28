@@ -4,12 +4,6 @@ public class BreathingActivity: Activity
 {   
     private bool _isAlternate = false;
     
-   
-   //<Better aproach>
-   // name and description:
-      // values that don't change:
-      // don't request them from main when creating the object
-      // pass them directly through this constructor
     public BreathingActivity()
       : base("Breathing Activity", 
         "This activity will help you relax by walking your through breathing in and out slowly. Clear your mind and focus on your breathing") 
@@ -17,17 +11,6 @@ public class BreathingActivity: Activity
       
     }   
 
-  // next step:
-  // organize the Run() logic into different functions
-  /*
-      .Run() does 5 different things
-      .Split it into:
-      DisplayStartingMessage();
-      AskForDuration();
-      GetReady();
-      BreatheCycles();
-      FinishActivity();
-  */
     public void Run()
     {
        bool isRunning = true;
@@ -36,18 +19,14 @@ public class BreathingActivity: Activity
        {
         DisplayStartingMessage();
         
-          string response = AskForDuration();
+          string response = Console.ReadLine();
           try
             {
               _duration = int.Parse(response);
               isRunning = false;
               GetReady();
-              ShowSpinner(_spinnerDuration); 
-              BreatheCycles();           
-              FinishActivity();  
-              ShowSpinner(_spinnerDuration);
+              BreatheCycles();
               DisplayEndingMessage();
-              ShowSpinner(_spinnerDuration);
             }
 
             catch (FormatException)
@@ -58,20 +37,13 @@ public class BreathingActivity: Activity
             }          
         }
        }  
-  private String AskForDuration()
-  { 
-    string response;
-    response = Console.ReadLine();
-    return response;
-  }
-
   
-  public void BreatheCycles()
+  private void BreatheCycles()
   {
     DateTime startTime = DateTime.Now;
     DateTime endTime = startTime.AddSeconds(_duration);
 
-    string breathingText = "";
+    string breathingText;
     while(DateTime.Now < endTime)
     {
       _isAlternate  =! _isAlternate ;
@@ -83,21 +55,12 @@ public class BreathingActivity: Activity
         }
       else
         {
-           breathingText = "Breath out...";           
+          breathingText = "Breath out...";           
         }
              
         Console.Write(breathingText);
-        ShowCountDown(_countdown);   
-        Console.WriteLine("");  
+        ShowCountDown(_countdown);
+        Console.WriteLine("");
     }
   }
-
-  // private void FinishActivity()
-  // {
-  //   Console.WriteLine("");
-  //   Console.WriteLine("Well done!!");
-  //   ShowSpinner(_spinnerDuration);
-  //   DisplayEndingMessage();
-  //   ShowSpinner(_spinnerDuration);      
-  // }
 }

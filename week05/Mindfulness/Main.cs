@@ -5,13 +5,14 @@ public class Main
 
         BreathingActivity breathingActivity = new BreathingActivity();
         ReflectingActivity reflectingActivity = new ReflectingActivity();
-
+        ListingActivity listingActivity = new ListingActivity();
         bool isRunning = true;
         string response;
 
         while(isRunning)
         {   
             Console.Clear();
+            Activity.ShowStats();
             Console.WriteLine("Menu Options:"); 
             Console.WriteLine("  1. Start breathing activity"); 
             Console.WriteLine("  2. Start reflecting activity"); 
@@ -31,7 +32,7 @@ public class Main
             }
             else if(response == "3")
             {
-                
+                listingActivity.Run();
             }
             else if(response == "4")
             {
@@ -39,7 +40,7 @@ public class Main
             }
             else
             {
-                
+                Console.WriteLine("You must select one of the options");
             }
         }
     }
