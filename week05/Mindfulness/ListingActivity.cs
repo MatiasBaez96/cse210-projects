@@ -32,7 +32,7 @@ public class ListingActivity: Activity
                 _duration = int.Parse(response);
                 isRunning = false;
                 GetReady();       
-                collectUserResponses();
+                CollectUserResponses();
                 DisplayEndingMessage();          
             }
             catch(FormatException)
@@ -44,7 +44,7 @@ public class ListingActivity: Activity
         }    
     }
     
-    private void collectUserResponses()
+    private void CollectUserResponses()
     {
         DateTime startTime = DateTime.Now;
         DateTime endTime = startTime.AddSeconds(_duration);
