@@ -4,7 +4,6 @@ using System.Security.Cryptography.X509Certificates;
 
 public class Scripture
 {
-
     private Reference _reference;
     private Random _random = new Random();
     
@@ -12,7 +11,6 @@ public class Scripture
 
     public Scripture(Reference reference, string text)
     {
-       
       _reference = reference;
       string [] words = text.Split(' ');    
       
@@ -24,8 +22,8 @@ public class Scripture
 
     public void HideRandomWords(int numberToHide)
     {       
-            while(numberToHide > 0 && !IsCompletelyHidden())
-            { 
+        while(numberToHide > 0 && !IsCompletelyHidden())
+        { 
             int index = _random.Next(_words.Count);
             Word wordToHide  = _words[index];
             if(!wordToHide.IsHidden())
