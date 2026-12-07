@@ -1,32 +1,47 @@
+using System.Drawing;
+
 public class ChecklistGoal : Goal
 {
-    /*
-     3. Establece un objetivo tipo lista de verificación que deba cumplirse un número 
-     determinado de veces para darse por completado. Cada vez que el usuario registra este 
-     objetivo, obtiene una recompensa; al alcanzar la cantidad deseada, recibe además una 
-     bonificación adicional.
-     Por ejemplo, si defines el objetivo de asistir al templo 10 veces, el usuario podría 
-     obtener 50 puntos por cada visita, más una bonificación de 500 puntos al completar la
-     décima asistencia.
-
-    */
+    private int? _timesRequired;
+    private int? _bonusPoints;
+    private int? _timesCompleted;
     
-    private int _timesRequired;
-    private int _bonusPoints;
-    private int _timesCompleted;
 
-    public ChecklistGoal()
+    //Is it okay to make the Register function virtual in the base class, even though some classes don't use all the parameters they receive? 
+     public override void Register(string completed, string name, string description, int? points, int? timescompleted, int? timesRequired, int? bonusPoints)
     {
-        
-    }
-
-    public void Register(string name, string description, int goalId){
         _name = name;
         _description = description;
-        _goaldId = goalId;
+        _points = points;
+        _timesCompleted = timescompleted;
+        _timesRequired = timesRequired;
+        _bonusPoints = bonusPoints;
+        _completed = completed == "True"; //I Restore state when loading.
     }
+   
+   
+    public override void RecordEvent(){
+        
+        if(_completed)
+        {
+            Console.WriteLine("Este objetivo ya estaba completado.");
+            return;
+        }
+
+        _timesCompleted += 1;
+        AddPoints(_points);
+        Console.WriteLine($"Felicidades! Ganaste {_points} puntos.");
+
+        if(_timesCompleted >= _timesRequired)
+        {
+            _completed = true;
+            AddPoints(_bonusPoints);
+            Console.WriteLine($"Felicidades has completado este Objetivo! Bonus: {_bonusPoints} puntos.");
+        }
+    }
+
     
-   public override void ExtraMenu()
+   public override void ExtraMenu(int goalType)
     {
         Console.Write("What is the name of your goal? ");
         string name = Console.ReadLine(); 
@@ -45,14 +60,21 @@ public class ChecklistGoal : Goal
       
         _name = name;
         _description = description;  
-        _goalPoints = int.Parse(goalPoints);
+        _points = int.Parse(goalPoints);
+        _timesCompleted = 0;
         _timesRequired = int.Parse(timesRequired);
         _bonusPoints = int.Parse(bonusPoints);
     }
     
+
     public override string Display()
     {
-        return $"ChecklistGoal | [{IsCompleted()}] - {_name} - ({_description}) - {_goalPoints} -- Currently completed: - {_timesCompleted}/{_timesRequired}";
+        return $"ChecklistGoal | [{IsCompleted(_completed)}] - {_name} - ({_description}) - {_points} > Currently completed: - {_timesCompleted}/{_timesRequired} > Bonus: - {_bonusPoints}";
     }
-     public override void Load(){}
+
+
+    public override string Serialize()
+    {
+        return $"ChecklistGoal|{_completed}|{_name}|{_description}|{_points}|{_timesCompleted}|{_timesRequired}|{_bonusPoints}";
+    }
 }

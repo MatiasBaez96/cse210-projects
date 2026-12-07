@@ -1,59 +1,58 @@
-public class Goal
+public abstract class Goal
 {
-   /*
-    DATOS:
-
-    -name 
-    _description va pa ra todos
-
-    variables extra qe necesita EternalGoal y ChecklistGoal
-    las pongo independientement en cada clase``
-    pero a la vez esta dos clases heredan _name y _description
-   */
-
-    //Convertir clase a Abstract y a funciones qe lo necesiten
-
-    // 'protected' O lo cambiio a getter ?
-    
     protected string _name;
     protected string _description;
-    protected int _goalPoints;
-    private bool _completed;
+    protected int? _points;
+    protected bool _completed;
+    protected static int? _pointsEarned = 0;
     
 
-    protected int _goaldId;
+    public abstract void Register( string completed, string name, string description, int? points, int? timescompleted, int? timesRequired, int? bonusPoints);
 
-    public Goal()
+    public abstract void ExtraMenu(int goalType);
+   
+    public abstract void RecordEvent();
+
+    public abstract string Display();
+    
+    public abstract string Serialize();
+
+
+    public static int? GetPoints()
     {
-        
+        return _pointsEarned;
     }
-    public virtual void CreateGoal(Goal goal){}
-    public virtual void ListGoals(){}//BORRAR
-    
-    public string IsCompleted()
+
+
+    // To restore the score when loading the file.
+    public static void SetPoints(int points)
+    {
+        _pointsEarned = points;
+    }
+
+
+    // way to add points (used by each class's RecordEvent).
+    protected static void AddPoints(int? points)
+    {
+        _pointsEarned += points;
+    }
+
+
+    // Level based on score.
+    public static string GetLevel()
+    {
+        string[] titles = { "Novice", "Apprentice", "Adventurer", "Hero", "Champion", "Legend" };
+        int level = Math.Max(0, _pointsEarned ?? 0) / 500;
+        return $"Level {level + 1} - {titles[Math.Min(level, titles.Length - 1)]}";
+    }
+
+
+    protected string IsCompleted(bool completed)
     {   
-        if(!_completed) return "X";
+        if(!_completed) return " ";
         else
         {
-            return "O";
+            return "X";
         }
     }
-    public virtual void ExtraMenu()
-    {
-        
-    }
-    //registrar qe se completo objetivo/ o dependiendo qe objetivo sea
-    //varia funcion de cada tipo
-    //revisar nombre "Completed"
-    public virtual void RecordEvent(){}
-
-    //SCORE + (informacion necesaria en consola)
-    //POR ESTO: COVERTIR A ABSTRACR?
-    //COMO NO USO LOS CUERPOS DE NINGUNO
-    public virtual string Display()
-    {
-        return "";
-    }  
-  
-   public virtual void Load(){}
 }

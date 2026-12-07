@@ -2,23 +2,23 @@ using System.Drawing;
 
 public class EternalGoal : Goal
 {
-    /*
-     2. Establece metas eternas que nunca se dan por terminadas, pero que, cada vez que el usuario las registra, le aportan cierto valor.
-     Por ejemplo, cada vez que lees las Escrituras, obtienes 100 puntos.
-    */
-   
-    
-    private int _timesRequired;
-    private int _bonusPoints;
-    private int _timesCompleted;
-
-    public EternalGoal()
+ 
+    //Is it okay to make the Register function virtual in the base class, even though some classes don't use all the parameters they receive? 
+    public override void Register(string completed, string name, string description, int? points, int? timescompleted, int? timesRequired,int? bonusPoints)
     {
-        
+        _name = name;
+        _description = description;
+        _points = points;
     }
 
-    //BUSCAR MEJOR NOMBRE 'ExtraMenu
-    public override void ExtraMenu()
+    public override void RecordEvent()
+    {
+        AddPoints(_points);
+        Console.WriteLine($"Felicidades! Ganaste {_points} puntos.");
+    }
+
+    
+    public override void ExtraMenu(int goalType)
     {
         Console.Write("What is the name of your goal? ");
         string name = Console.ReadLine(); 
@@ -28,16 +28,22 @@ public class EternalGoal : Goal
 
         Console.Write("What is the amount of points associated with his goal? ");
         string goalPoints = Console.ReadLine(); 
-        
-        
-        //HACER LO MISMO CON LAS DEMAS CLASES!
+           
         _name = name;
         _description = description;
-        _goalPoints = int.Parse(goalPoints);
+        _points = int.Parse(goalPoints);
     }    
+
+
     public override string Display()
     {
-        return $"EternalGoal | [{IsCompleted()}] - {_name} - ({_description}) - {_goalPoints}";
+        return $"EternalGoal | [{IsCompleted(_completed)}] - {_name} - ({_description}) - {_points}";
     }
-    public override void Load(){}
+
+
+    //Save format
+    public override string Serialize()
+    {
+        return $"EternalGoal|{_completed}|{_name}|{_description}|{_points}|0|0|0";
+    }
 }

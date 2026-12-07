@@ -1,24 +1,34 @@
-public class SimpleGoal: Goal
-{
-    // 1. Establece objetivos sencillos que puedan marcarse como completados y que aporten algún valor al usuario.
-    // Por ejemplo, si corres un maratón, obtienes 1000 puntos.
+using System.Drawing;
 
-    public SimpleGoal()
+public class SimpleGoal: Goal
+{ 
+
+    //Is it okay to make the Register function virtual in the base class, even though some classes don't use all the parameters they receive? 
+    public override void Register(string completed, string name, string description, int? points, int? timescompleted, int? timesRequired,int? bonusPoints)
     {
-        
+        _name = name;
+        _description = description;
+        _points = points;
+        _completed = completed == "True";
     }
 
-    //COMO CAMBIA LO QE RECIBE EN CADA CLASE , LO SACARIA DE CLASE BASE
-    //Y SOLO LA DEJO ACA
 
-    //con el extra Menu lo saco de la clase base y lo hago privado, solo 
-    //uso register dentro de metodo ExtraMenu()
-    //HAGO PRIVADO ESTE METODO REGISTRER()
-    
-    
-    //Cambiar nombre 'ExtraMenu()'
-    public override void ExtraMenu()
+    public override void RecordEvent()
     {
+        if(_completed)
+        {
+            Console.WriteLine("Este objetivo ya estaba completado.");
+            return;
+        }
+        _completed = true;
+        AddPoints(_points);
+        Console.WriteLine($"Felicidades! Ganaste {_points} puntos.");
+    }
+
+
+    //Should I rename 'ExtraMenu()'?
+    public override void ExtraMenu(int goalType)
+    {   
         Console.Write("What is the name of your goal? ");
         string name = Console.ReadLine(); 
 
@@ -30,15 +40,20 @@ public class SimpleGoal: Goal
 
         _name = name;
         _description = description;
-        _goalPoints = int.Parse(goalPoints);
-    }
-    public override string Display()
-    {
-        return $"SimpleGoal | [{IsCompleted()}] - {_name} - ({_description}) - {_goalPoints}";
-    }
-    public override void Load()
-    {
-        
+        _points = int.Parse(goalPoints);
+
     }
 
+
+    public override string Display()
+    {
+        return $"SimpleGoal | [{IsCompleted(_completed)}] - {_name} - ({_description}) - {_points}";
+    }
+
+
+    //Save format
+    public override string Serialize()
+    {
+        return $"SimpleGoal|{_completed}|{_name}|{_description}|{_points}|0|0|0";
+    }
 }

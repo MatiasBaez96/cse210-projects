@@ -2,25 +2,18 @@ using System.ComponentModel.DataAnnotations;
 
 public class GoalTracker
 {
-    
-    //1. aca puedo tener funciones
-    //2. Listas de diferentes objetos
-    //3. Metodos que realizazn actividades mas generales como:
-    //      1-guardado
-    //      2-cargar archnivos
-    //      3-hacer un Display qe se adapte al display de cada clase
-    //      4-desde el Programa o main interactuo solo con esta clase 'GoalTracker' 
-     
     private List<Goal> _goals = new();
      List<int> _idList = new();
     private string response;
     private int _goalId;
     private bool _isRunning = true;
     
+    
     public GoalTracker()
     {
-        //Que ventaja puedo sacar de los constructores?
+        //What benefits can I get from constructors??
     }
+
 
     public void CreateNewGoal()
     {   
@@ -31,24 +24,26 @@ public class GoalTracker
             Console.WriteLine("  1. Simple Goal");
             Console.WriteLine("  2. Eternal Goal");
             Console.WriteLine("  3. CheckList Goal");
-            Console.WriteLine("  The types of Goals are:");
+            Console.WriteLine("  4. Negative Goal"); 
             Console.Write(    "Which type of goal would you like to create? ");
             
             response = Console.ReadLine();
             
-            Goal goal = new();
-            
             if(response == "1")
             {     
-               CreateGoal(int.Parse(response), goal);         
+               CreateGoal(int.Parse(response), false);         
             }
             else if(response == "2")
             { 
-               CreateGoal(int.Parse(response), goal);        
+               CreateGoal(int.Parse(response), false);        
             }
             else if(response == "3")
             {               
-               CreateGoal(int.Parse(response), goal);            
+               CreateGoal(int.Parse(response), false);            
+            }
+            else if(response == "4")
+            {
+               CreateGoal(int.Parse(response), false);
             }
             else
             {
@@ -58,37 +53,81 @@ public class GoalTracker
             _idList.Add(_goalId);
         }  
     }
+    
 
-    private void CreateGoal(int goalType, Goal goal)
+    private void CreateGoal(int goalType, bool questionsDisabled, string completed = null, string name = null, string description= null, int? points = null, int? timescompleted = null, int? timesRequired = null, int? bonusPoints = null)
     {   
-        _isRunning = false;    //Esta bien isRunning aca?
+        _isRunning = false; 
         _goalId = goalType;   
+        
+        // .Adding an 'else' at the end with a return allowed me to avoid initializing this object.
+        // .Now I can make the base class abstract.
+        // .Without the 'else' block, I couldn't to initialize the Goal object
+        // because the base class was abstract.
+        Goal goal;
 
+        // NOTE HOW I IMPROVED THIS SECTION:
+        //  .Instead of calling '_goals.add()' in every IF statement, 
+        //  I did it just once at the end.
         if(goalType == 1)
         {     
            goal = new SimpleGoal();
-           goal.ExtraMenu();
-          _goals.Add(goal);
         }
-        if(goalType == 2)
+        else if(goalType == 2)
         {
-            goal = new EternalGoal();
-            goal.ExtraMenu();
-           _goals.Add(goal);
+           goal = new EternalGoal();
         }
-        if(goalType == 3)
+        else if(goalType == 3)
         {
-           goal = new ChecklistGoal();
-           goal.ExtraMenu();
-          _goals.Add(goal); 
-        }     
+           goal = new ChecklistGoal();       
+        }
+        else if(goalType == 4) // EXTRA
+        {
+           goal = new NegativeGoal();
+        }
+        else
+        {
+           return;
+        }
+        
+        // SHOULD I MOVE THIS INTO A SEPARATE FUNCTION?
+        if(!questionsDisabled)
+        {
+           goal.ExtraMenu(goalType);
+        }
+        
+        if(questionsDisabled)
+        {
+          goal.Register(completed ,name, description, points, timescompleted, timesRequired, bonusPoints);  
+        }
+      
+        _goals.Add(goal);
     }
     
     
     public void RecordEvent()
-    {
-        
+    {   
+        if(_goals.Count == 0)
+        {
+            Console.WriteLine("There are no goals yet.");
+            return;
+        }
+
+        Console.WriteLine("The goals are:");
+        ListGoals();
+        Console.Write("Which goal did you accomplish? ");
+
+        if(int.TryParse(Console.ReadLine(), out int number) && number >= 1 && number <= _goals.Count)
+        {
+            _goals[number - 1].RecordEvent();
+            Console.WriteLine($"You now have {Goal.GetPoints()} points.");
+        }
+        else
+        {
+            Console.WriteLine("Invalid goal number.");
+        }
     }
+
 
     public void ListGoals()
     {   int count = 1;
@@ -98,8 +137,8 @@ public class GoalTracker
             count++;
         }
     }
-
     
+
     public void Save()
     {
         Console.Write("Choose a file name: ");
@@ -108,72 +147,86 @@ public class GoalTracker
         if(fileName != "")
         {   
             using var writer = new StreamWriter(fileName);
-        
+            writer.WriteLine(Goal.GetPoints());
             foreach(Goal goal in _goals) 
             {
-                writer.WriteLine(goal.Display());
+                writer.WriteLine(goal.Serialize());
             }
         }
     }
 
+
     public void Load()
     {   
-        // > todo con  y catch:?
-        
-        // [REABILITAR]Console.Write("What is the file name? ");
-        // [REABILITAR]string fileName = Console.ReadLine();
-        
-        //'fileName' se lo paso directamente para pruebas
-        using var reader = new StreamReader("mat.txt");
+        Console.Write("What is the file name? ");
+        string fileName = Console.ReadLine();
+
+        if(!File.Exists(fileName))
+        {
+            Console.WriteLine("File not found.");
+            return;
+        }
+
+        _goals.Clear();
+        using var reader = new StreamReader(fileName);
+
+        Goal.SetPoints(int.Parse(reader.ReadLine()));
+
         string linea = "";
         
         while((linea = reader.ReadLine()) != null)
         {   
-            string [] colums = linea.Split('|','-','/');
-            
-            //Mientras menos lineas mejor:
-            //      1.o almaceno todo en lista?
-            //      2. y luego recorro con bucle?
+            int goalType = 0;
+            bool questionsDisabled = true;
+            string [] colums = linea.Split('|');
 
-            string type = colums[0];
-            string completed = colums[1];
-            string name = colums[2];
-            string description = colums[3];
-            string points = colums[4];
+            string type = colums[0].Trim();
+
+            // 'completed' is passed as "True"/"False", and each Register converts it
+            string completed = colums[1].Trim();
+            string name = colums[2].Trim();
+            string description = colums[3].Trim();
+
+            // I had to make them nullable; otherwise, I would have had to initialize
+            //them outside the try block. I'm not sure if using '?' this way is correct
+            int? points = null;
+            int? timescompleted = null;
+            int? timesRequired = null;
+            int? bonusPoints = null;
+            
             try
             {
-                string timescompleted = colums[5];
-                string timesRequired = colums[6];
-            }catch{continue;}
+               points = int.Parse(colums[4]);     
+               timescompleted = int.Parse(colums[5]);
+               timesRequired = int.Parse(colums[6]);
+               bonusPoints = int.Parse(colums[7]);
+            } 
             
+            catch
+               {
+                  // If the line is corrupted, it's skipped , before I would still create the goal by mistake
+                  Console.WriteLine("Skipping invalid line in file.");
+                  continue;
+                }
             
-            //1. Aca adentro puedo poner hacer los If statements para 
-            //que reconosca qe tipo de objeto crear con esa informacion
-            
-            //2. dentro del if statements correcto llamo a la funcion para
-            //agregar informacion obtenida de archivo txt
+            if(type == "SimpleGoal")
+            {
+                goalType = 1;
+            }
+            if(type == "EternalGoal")
+            {
+                goalType = 2;
+            }
+            if(type == "ChecklistGoal")
+            {
+                goalType = 3;
+            }
+            if(type == "NegativeGoal")
+            {
+                goalType = 4;
+            }
 
-            //3. Necesitaria dividir en columnas tambien a '_name' '_description'
-            //'points'
-
-            //4. puedo hacer que Split('|','-') divida con estos dos caracteres
-            //y el format texto que aparesca asi:
-            //      
-            //      Variables:     
-            //      [type]             [name]      [description]     [points]  [completed:bool] 
-            //    SimpleGoal| [ ] Run a marathon - Complete a race - 1000      | False        
-            //      
-        }   
-    }
-
-    public void ReadIdList()
-    {
-        //1. almaceno numeros en lista
-        //2. creo objetos usando esa lista
-    }
-    public void Display(){}
+            CreateGoal(goalType, questionsDisabled, completed, name, description, points, timescompleted, timesRequired, bonusPoints);
+        }
+    }   
 }
-
-/*
-
-*/
